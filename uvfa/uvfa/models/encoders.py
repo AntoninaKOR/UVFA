@@ -27,10 +27,6 @@ class StateEncoder(nn.Module):
     def forward(self, state_indices: torch.Tensor) -> torch.Tensor:
         return self.enc(state_indices)
 
-    @property
-    def output_dim(self) -> int:
-        return self.enc.output_dim
-
 
 class ActionEncoder(nn.Module):
     def __init__(self, n_actions: int = 4):
@@ -40,10 +36,6 @@ class ActionEncoder(nn.Module):
     def forward(self, action_indices: torch.Tensor) -> torch.Tensor:
         return self.enc(action_indices)
 
-    @property
-    def output_dim(self) -> int:
-        return self.enc.output_dim
-
 
 class GoalEncoder(nn.Module):
     def __init__(self, n_goals: int):
@@ -52,7 +44,3 @@ class GoalEncoder(nn.Module):
 
     def forward(self, goal_indices: torch.Tensor) -> torch.Tensor:
         return self.enc(goal_indices)
-
-    @property
-    def output_dim(self) -> int:
-        return self.enc.output_dim

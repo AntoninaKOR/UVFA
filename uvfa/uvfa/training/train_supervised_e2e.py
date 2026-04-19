@@ -22,7 +22,7 @@ from torch.utils.data import DataLoader
 
 from uvfa.training.base_trainer import BaseTrainer
 from uvfa.data.supervised import SupervisedData, QStarDataset
-from uvfa.eval.metrics import evaluate_policy_quality, softmax_policy_from_q
+from uvfa.eval.metrics import evaluate_policy_quality
 from uvfa.envs.lavaworld import LavaWorldEnv
 
 
@@ -43,7 +43,7 @@ class SupervisedE2ETrainer(BaseTrainer):
         self.data = data
 
         train_cfg = config.get("training", {})
-        self.batch_size = train_cfg.get("batch_size", 256)
+        self.batch_size = train_cfg.get("batch_size", 20)
         self.total_steps = train_cfg.get("total_steps", 5000)
         self.tau = config.get("eval", {}).get("tau", 0.01)
 

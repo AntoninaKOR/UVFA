@@ -66,6 +66,11 @@ def main():
     args = parser.parse_args()
 
     config = load_config(args.config)
+
+    for key in ["env", "training", "eval"]:
+        if key not in config:
+            raise ValueError(f"Missing required config key: {key}")
+
     output_base = Path(config.get("output_dir", "outputs/fig3"))
     ensure_dir(output_base)
 

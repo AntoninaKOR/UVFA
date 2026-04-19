@@ -79,6 +79,8 @@ def build_supervised_dataset(
 
     if goals is None:
         goals = list(states)
+    if len(goals) == 0:
+        raise ValueError("goals list cannot be empty")
     n_g = len(goals)
 
     rng = np.random.RandomState(seed)

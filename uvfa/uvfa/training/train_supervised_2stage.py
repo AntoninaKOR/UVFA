@@ -70,7 +70,7 @@ class TwoStageTrainer(BaseTrainer):
         self.model: DotUVFA
 
         train_cfg = config.get("training", {})
-        self.batch_size = train_cfg.get("batch_size", 256)
+        self.batch_size = train_cfg.get("batch_size", 20)
         self.rank = train_cfg.get("rank", 32)
         self.regression_steps = train_cfg.get("regression_steps", 3000)
         self.total_steps = self.regression_steps

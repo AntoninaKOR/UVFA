@@ -214,8 +214,11 @@ class LavaWorldEnv:
 
 
 def make_env(cfg: dict) -> LavaWorldEnv:
+    room_size = cfg.get("room_size", 7)
+    if room_size < 5:
+        raise ValueError(f"room_size must be >= 5, got {room_size}")
     return LavaWorldEnv(
-        room_size=cfg.get("room_size", 7),
+        room_size=room_size,
         gamma=cfg.get("gamma", 0.99),
         max_steps=cfg.get("max_steps", None),
     )

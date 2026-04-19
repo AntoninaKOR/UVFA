@@ -55,7 +55,7 @@ def evaluate_policy_return(
                         s_next_idx = env.state_to_index(s_next)
                         continuation = V[s_next_idx]
 
-                    gamma_g = env.goal_discount(s, goal)
+                    gamma_g = env.goal_discount(s_next, goal)
                     q_val += prob * (r + gamma_g * continuation)
                 val += pi_sa * q_val
             V_new[s_idx] = val

@@ -8,19 +8,20 @@ model:
 
 training:
   batch_size: 20
-  total_steps: 1000
+  total_steps: 100000
   regression_steps: 3000
   lr: 0.005
   masked_factorization: true
   factorization_steps: 5000
   factorization_lr: 0.01
+  rank: 32
 
 data:
   holdout_ratio: 0.1
   goal_holdout_ratio: 0.3
 
 rl:
-  total_steps: 1000
+  total_steps: 100000
   batch_size: 20
   target_update_every: 100
   warmup_steps: 200

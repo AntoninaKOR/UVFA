@@ -42,7 +42,7 @@ def compute_optimal_q(
                         q_val += prob * r
                     else:
                         s_next_idx = env.state_to_index(s_next)
-                        gamma_g = env.goal_discount(s, goal)
+                        gamma_g = env.goal_discount(s_next, goal)
                         q_val += prob * (r + gamma_g * V[s_next_idx])
                 Q_new[s_idx, a] = q_val
 
