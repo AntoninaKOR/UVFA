@@ -1,0 +1,69 @@
+env:
+  room_size: 7
+  gamma: 0.99
+
+model:
+  embed_dim: 32
+  hidden_dims: [128, 128]
+
+training:
+  batch_size: 20
+  total_steps: 1000
+  regression_steps: 3000
+  lr: 0.005
+  masked_factorization: true
+  factorization_steps: 5000
+  factorization_lr: 0.01
+
+data:
+  holdout_ratio: 0.1
+  goal_holdout_ratio: 0.3
+
+rl:
+  total_steps: 1000
+  batch_size: 20
+  target_update_every: 100
+  warmup_steps: 200
+  replay_capacity: 50000
+  grad_clip: 1.0
+  epsilon: 0.3
+  lr: 0.005
+
+eval:
+  tau: 0.05
+  every: 250
+
+checkpoint:
+  enabled: true
+  save_last: true
+  save_best: true
+  every: 1000
+  monitor: policy_quality
+  mode: max
+
+resume:
+  path: null
+  strict: true
+
+device: auto
+
+logging:
+  terminal: true
+  json: true
+  every: 250
+  comet:
+    enabled: false
+    api_key: null
+    project_name: uvfa
+    experiment_name: null
+    workspace: null
+
+seeds: [0]
+
+methods:
+  - e2e_dot
+  - e2e_concat
+  - 2stage_dot
+  - direct_bootstrap
+
+output_dir: outputs/fig3
