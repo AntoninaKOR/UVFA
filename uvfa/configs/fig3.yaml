@@ -8,11 +8,11 @@ model:
 
 training:
   batch_size: 20
-  total_steps: 100000
-  regression_steps: 3000
+  total_steps: 10000
+  regression_steps: 10000
   lr: 0.005
   masked_factorization: true
-  factorization_steps: 5000
+  factorization_steps: 1000
   factorization_lr: 0.01
   rank: 32
 
@@ -21,7 +21,7 @@ data:
   goal_holdout_ratio: 0.3
 
 rl:
-  total_steps: 100000
+  total_steps: 10000
   batch_size: 20
   target_update_every: 100
   warmup_steps: 200
@@ -32,7 +32,7 @@ rl:
 
 eval:
   tau: 0.05
-  every: 250
+  every: 500
 
 checkpoint:
   enabled: true
@@ -51,9 +51,9 @@ device: auto
 logging:
   terminal: true
   json: true
-  every: 250
+  every: 500
   comet:
-    enabled: false
+    enabled: true
     api_key: null
     project_name: uvfa
     experiment_name: null

@@ -4,7 +4,7 @@ A PyTorch implementation of goal-conditioned value function approximation, inspi
 
 ## What is implemented
 
-- **LavaWorld environment** — a two-room gridworld with walls, lava cells, and door transitions between rooms. Supports exact planning via `transition_model()`.
+- **LavaWorld environment** — a two-room gridworld with walls, lava cells, and door transitions between rooms.
 - **Exact value iteration and policy evaluation** — computes Q\*(s, a | g) and V\_π(s | g) for any goal, used both for building supervised targets and for evaluation.
 - **Supervised end-to-end UVFA** — train a model directly on (s, a, g) → Q\* samples with two architecture variants:
   - **Concat**: concatenates one-hot state, action, goal and passes through an MLP.
@@ -14,8 +14,8 @@ A PyTorch implementation of goal-conditioned value function approximation, inspi
   - **Stage 2**: regression — train φ\_net and ψ\_net to match the factorized embeddings.
 - **Direct bootstrapping RL trainer** — trains a DistanceUVFA model (Q = γ^‖φ − ψ‖²) via epsilon-greedy exploration, experience replay, and target networks.
 - **Policy quality evaluation** — paper-style normalized metric: derive a softmax policy from Q\_hat, evaluate its expected return via policy evaluation, and normalize to [0, 1] where 1 = optimal, 0 = random.
-- **Train/validation splits** — holdout at the (s, g) pair level (all actions for a held-out pair are excluded from training) and optionally at the goal level.
-- hidden_dims, batch_size, tau, lr are taken from appendix.
+- **Train/validation splits** - good to interpolation and extropolation experiments.
+- hidden_dims, batch_size, tau, lr are taken from appendix. Other params are not (i'm not sure).
 
 ## What is NOT fully reproduced from the paper
 
@@ -190,4 +190,10 @@ plots/             # (reserved for per-run plots)
 ```
 
 The `plot_fig3.py` script writes aggregated figures to `<output_dir>/aggregate/`.
+
+
+##P.S.
+- seen == data with goals met during training, unseen == otherwie.
+- Exmeriments have 10k steps instead of 10e6 ones because GPUs limits.
+- Exeriments are made only for one seed 0.
 
