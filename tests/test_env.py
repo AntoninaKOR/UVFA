@@ -132,31 +132,37 @@ class TestStepInterface:
 
 
 class TestRender:
-    def test_render_human_contains_agent(self, env7):
-        env7.reset(seed=0)
-        text = env7.render(mode="human")
-        assert "A" in text
-
     def test_render_rgb_array_shape(self, env7):
         env7.reset(seed=0)
-        img = env7.render(mode="rgb_array")
+        # Partial obs (default)
+        img = env7.render()
         assert img.ndim == 3
         assert img.shape[2] == 3
         assert img.dtype == np.uint8
+        # Full obs
+        img_full = env7.render(full_obs=True)
+        assert img_full.ndim == 3
+        assert img_full.shape[2] == 3
+        assert img_full.dtype == np.uint8
 
     def test_obs_contains_agent_cell(self, env7):
+        # Partial obs
         obs, _ = env7.reset(seed=0)
         assert (obs == AGENT_CELL).sum() == 1
+        # Full obs
+        obs_full, _ = env7.reset(seed=0, full_obs=True)
+        assert (obs_full == AGENT_CELL).sum() == 1
 
     def test_random_agent_gif(self, env7):
-        """Run a random agent for N steps, render each frame, and save a GIF."""
+        """Run a random agent for N steps, render each frame, and save a GIF (partial and full obs)."""
         rng = random.Random(42)
+        # Partial obs
         env7.reset(seed=42)
         frames = []
         n_steps = 50
 
         for _ in range(n_steps):
-            frame = env7.render(mode="rgb_array")
+            frame = env7.render()
             # Scale up for visibility
             pil_img = Image.fromarray(frame).resize(
                 (frame.shape[1] * 4, frame.shape[0] * 4), Image.NEAREST
@@ -167,14 +173,36 @@ class TestRender:
             _, _, terminated, truncated, _ = env7.step(action)
             if terminated or truncated:
                 env7.reset(seed=rng.randint(0, 9999))
-
-        gif_path = os.path.join(os.path.dirname(__file__), "..", "outputs", "random_agent.gif")
+        gif_path = os.path.join(os.path.dirname(__file__), "..", "outputs", "random_agent_partial.gif")
         gif_path = os.path.abspath(gif_path)
         os.makedirs(os.path.dirname(gif_path), exist_ok=True)
         frames[0].save(
             gif_path,
             save_all=True,
             append_images=frames[1:],
+            duration=150,
+            loop=0,
+        )
+        # Full obs
+        env7.reset(seed=42)
+        frames_full = []
+        for _ in range(n_steps):
+            frame = env7.render(full_obs=True)
+            pil_img = Image.fromarray(frame).resize(
+                (frame.shape[1] * 2, frame.shape[0] * 2), Image.NEAREST
+            )
+            frames_full.append(pil_img)
+            action = rng.randint(0, env7.n_actions - 1)
+            _, _, terminated, truncated, _ = env7.step(action)
+            if terminated or truncated:
+                env7.reset(seed=rng.randint(0, 9999))
+        gif_path_full = os.path.join(os.path.dirname(__file__), "..", "outputs", "random_agent_full.gif")
+        gif_path_full = os.path.abspath(gif_path_full)
+        os.makedirs(os.path.dirname(gif_path_full), exist_ok=True)
+        frames_full[0].save(
+            gif_path_full,
+            save_all=True,
+            append_images=frames_full[1:],
             duration=150,
             loop=0,
         )

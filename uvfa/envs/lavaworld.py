@@ -139,28 +139,31 @@ class LavaWorldEnv:
     def index_to_state(self, idx: int) -> tuple[int, int, int]:
         return self._idx_to_state[idx]
 
-    def _get_obs(self) -> np.ndarray:
-        """Return observation: the grid of the current room with agent position marked.
-
-        The grid values are CellType values, with an additional value 4 for the agent.
-        """
+    def _get_obs(self, full_obs: bool = False) -> np.ndarray:
+        """Return observation: grid of current room (default) or full map, with agent marked."""
         rid, x, y = self._current_state
-        grid = self.rooms[rid].copy()
-        grid[x, y] = AGENT_CELL
-        return grid
+        if not full_obs:
+            grid = self.rooms[rid].copy()
+            grid[x, y] = AGENT_CELL
+            return grid
+        # Full observation: stitch both rooms horizontally
+        grids = [self.rooms[r].copy() for r in range(self.n_rooms)]
+        # Mark agent
+        grids[rid][x, y] = AGENT_CELL
+        full_grid = np.concatenate(grids, axis=0)
+        return full_grid
 
-    def reset(self, seed: int | None = None) -> tuple[np.ndarray, dict]:
+    def reset(self, seed: int | None = None, full_obs: bool = False) -> tuple[np.ndarray, dict]:
         """Reset the environment. Returns (observation, info).
-
         The observation is the grid of the current room only (partial observability).
-        If seed is provided, the RNG is reseeded; otherwise the existing RNG continues.
+        If full_obs=True, returns the full map observation.
         """
         if seed is not None:
             self._rng = random.Random(seed)
         self._current_state = self._rng.choice(self._states)
         self._done = False
         self._step_count = 0
-        return self._get_obs(), {"state": self._current_state}
+        return self._get_obs(full_obs=full_obs), {"state": self._current_state}
 
     def _deterministic_step(self, state: tuple[int, int, int], action: int) -> tuple[tuple[int, int, int], bool]:
         """Execute one deterministic action. Returns (next_state, terminal).
@@ -193,12 +196,12 @@ class LavaWorldEnv:
         # FLOOR
         return (rid, nx, ny), False
 
-    def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict]:
+    def step(self, action: int, full_obs: bool = False) -> tuple[np.ndarray, float, bool, bool, dict]:
         """Execute action. Returns (observation, reward, terminated, truncated, info).
-
         terminated: episode ended due to environment logic (lava).
         truncated: episode ended due to max_steps.
         The observation is the grid of the current room only (partial observability).
+        If full_obs=True, returns the full map observation.
         """
         assert not self._done, "Episode is done, call reset()"
         next_state, terminated = self._deterministic_step(self._current_state, action)
@@ -207,23 +210,18 @@ class LavaWorldEnv:
         truncated = (not terminated and self.max_steps is not None
                      and self._step_count >= self.max_steps)
         self._done = terminated or truncated
-        return self._get_obs(), 0.0, terminated, truncated, {"state": self._current_state}
+        return self._get_obs(full_obs=full_obs), 0.0, terminated, truncated, {"state": self._current_state}
 
     def transition_model(self, state: tuple[int, int, int], action: int) -> list[tuple[float, tuple[int, int, int], bool]]:
         """Return list of (probability, next_state, terminal) for given state-action."""
         ns, term = self._deterministic_step(state, action)
         return [(1.0, ns, term)]
 
-    def render(self, mode: str = "human") -> np.ndarray | str:
-        """Render the environment.
-
-        mode='human': print a text grid and return the string.
-        mode='rgb_array': return an (H, W, 3) uint8 RGB image.
+    def render(self, full_obs: bool = False) -> np.ndarray:
+        """Render the environment as an (H, W, 3) uint8 RGB image.
+        If full_obs=True, render the full map; else, only the current room.
         """
         rid, ax, ay = self._current_state
-        grid = self.rooms[rid]
-        w, h = grid.shape
-
         COLOR_MAP = {
             CellType.FLOOR: (255, 255, 255),   # white
             CellType.WALL: (80, 80, 80),        # dark gray
@@ -231,16 +229,10 @@ class LavaWorldEnv:
             CellType.DOOR: (0, 180, 0),         # green
         }
         AGENT_COLOR = (0, 100, 255)              # blue
-
-        CHAR_MAP = {
-            CellType.FLOOR: ".",
-            CellType.WALL: "#",
-            CellType.LAVA: "~",
-            CellType.DOOR: "D",
-        }
-
-        if mode == "rgb_array":
-            cell_px = 16
+        cell_px = 16
+        if not full_obs:
+            grid = self.rooms[rid]
+            w, h = grid.shape
             img = np.zeros((h * cell_px, w * cell_px, 3), dtype=np.uint8)
             for x in range(w):
                 for y in range(h):
@@ -248,20 +240,18 @@ class LavaWorldEnv:
                     img[y * cell_px:(y + 1) * cell_px,
                         x * cell_px:(x + 1) * cell_px] = color
             return img
-
-        # mode == "human" (text)
-        lines = []
-        for y in range(h):
-            row = []
-            for x in range(w):
-                if x == ax and y == ay:
-                    row.append("A")
-                else:
-                    row.append(CHAR_MAP[grid[x, y]])
-            lines.append("".join(row))
-        text = f"Room {rid}\n" + "\n".join(lines)
-        print(text)
-        return text
+        # Full observation: stitch both rooms horizontally
+        grids = [self.rooms[r].copy() for r in range(self.n_rooms)]
+        grids[rid][ax, ay] = AGENT_CELL
+        full_grid = np.concatenate(grids, axis=0)
+        w, h = full_grid.shape
+        img = np.zeros((h * cell_px, w * cell_px, 3), dtype=np.uint8)
+        for x in range(w):
+            for y in range(h):
+                color = AGENT_COLOR if full_grid[x, y] == AGENT_CELL else COLOR_MAP[full_grid[x, y]]
+                img[y * cell_px:(y + 1) * cell_px,
+                    x * cell_px:(x + 1) * cell_px] = color
+        return img
 
     def goal_reward(self, s: tuple, a: int, s_next: tuple, goal: tuple) -> float:
         return 1.0 if s_next == goal else 0.0
