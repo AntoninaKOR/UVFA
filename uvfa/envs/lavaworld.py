@@ -36,6 +36,9 @@ class CellType(IntEnum):
     DOOR = 3
 
 
+AGENT_CELL = 4
+
+
 def _build_two_room_map(room_size: int) -> dict:
     """Build a two-room LavaWorld.
 
@@ -137,9 +140,14 @@ class LavaWorldEnv:
         return self._idx_to_state[idx]
 
     def _get_obs(self) -> np.ndarray:
-        """Return observation: the grid of the current room (partial observability)."""
-        rid = self._current_state[0]
-        return self.rooms[rid].copy()
+        """Return observation: the grid of the current room with agent position marked.
+
+        The grid values are CellType values, with an additional value 4 for the agent.
+        """
+        rid, x, y = self._current_state
+        grid = self.rooms[rid].copy()
+        grid[x, y] = AGENT_CELL
+        return grid
 
     def reset(self, seed: int | None = None) -> tuple[np.ndarray, dict]:
         """Reset the environment. Returns (observation, info).
@@ -205,6 +213,55 @@ class LavaWorldEnv:
         """Return list of (probability, next_state, terminal) for given state-action."""
         ns, term = self._deterministic_step(state, action)
         return [(1.0, ns, term)]
+
+    def render(self, mode: str = "human") -> np.ndarray | str:
+        """Render the environment.
+
+        mode='human': print a text grid and return the string.
+        mode='rgb_array': return an (H, W, 3) uint8 RGB image.
+        """
+        rid, ax, ay = self._current_state
+        grid = self.rooms[rid]
+        w, h = grid.shape
+
+        COLOR_MAP = {
+            CellType.FLOOR: (255, 255, 255),   # white
+            CellType.WALL: (80, 80, 80),        # dark gray
+            CellType.LAVA: (255, 100, 0),       # orange
+            CellType.DOOR: (0, 180, 0),         # green
+        }
+        AGENT_COLOR = (0, 100, 255)              # blue
+
+        CHAR_MAP = {
+            CellType.FLOOR: ".",
+            CellType.WALL: "#",
+            CellType.LAVA: "~",
+            CellType.DOOR: "D",
+        }
+
+        if mode == "rgb_array":
+            cell_px = 16
+            img = np.zeros((h * cell_px, w * cell_px, 3), dtype=np.uint8)
+            for x in range(w):
+                for y in range(h):
+                    color = AGENT_COLOR if (x == ax and y == ay) else COLOR_MAP[grid[x, y]]
+                    img[y * cell_px:(y + 1) * cell_px,
+                        x * cell_px:(x + 1) * cell_px] = color
+            return img
+
+        # mode == "human" (text)
+        lines = []
+        for y in range(h):
+            row = []
+            for x in range(w):
+                if x == ax and y == ay:
+                    row.append("A")
+                else:
+                    row.append(CHAR_MAP[grid[x, y]])
+            lines.append("".join(row))
+        text = f"Room {rid}\n" + "\n".join(lines)
+        print(text)
+        return text
 
     def goal_reward(self, s: tuple, a: int, s_next: tuple, goal: tuple) -> float:
         return 1.0 if s_next == goal else 0.0

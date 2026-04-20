@@ -8,8 +8,8 @@ model:
 
 training:
   batch_size: 20
-  total_steps: 10000
-  regression_steps: 10000
+  total_steps: 1000000
+  regression_steps: 1000000
   lr: 0.005
   masked_factorization: true
   factorization_steps: 1000
@@ -21,7 +21,7 @@ data:
   goal_holdout_ratio: 0.3
 
 rl:
-  total_steps: 10000
+  total_steps: 10000000
   batch_size: 20
   target_update_every: 100
   warmup_steps: 200
@@ -32,7 +32,7 @@ rl:
 
 eval:
   tau: 0.05
-  every: 500
+  every: 10000
 
 checkpoint:
   enabled: true
@@ -46,12 +46,12 @@ resume:
   path: null
   strict: true
 
-device: auto
+device: mps
 
 logging:
   terminal: true
   json: true
-  every: 500
+  every: 10000
   comet:
     enabled: true
     api_key: null
