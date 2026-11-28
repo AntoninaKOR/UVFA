@@ -14,8 +14,8 @@ A PyTorch implementation of goal-conditioned value function approximation, inspi
   - **Stage 2**: regression — train φ\_net and ψ\_net to match the factorized embeddings.
 - **Direct bootstrapping RL trainer** — trains a DistanceUVFA model (Q = γ^‖φ − ψ‖²) via epsilon-greedy exploration, experience replay, and target networks.
 - **Policy quality evaluation** — paper-style normalized metric: derive a softmax policy from Q\_hat, evaluate its expected return via policy evaluation, and normalize to [0, 1] where 1 = optimal, 0 = random.
-- **Train/validation splits** - good to interpolation and extropolation experiments.
-- hidden_dims, batch_size, tau, lr are taken from appendix. Other params are not (i'm not sure).
+- **Train/validation splits** — supports both goal interpolation and extrapolation experiments.
+- Hyperparameters (`hidden_dims`, `batch_size`, `tau`, `lr`) follow the paper appendix; environment scale is adapted for single-GPU runs.
 
 ## What is NOT fully reproduced from the paper
 
@@ -192,8 +192,7 @@ plots/             # (reserved for per-run plots)
 The `plot_fig3.py` script writes aggregated figures to `<output_dir>/aggregate/`.
 
 
-##P.S.
-- seen == data with goals met during training, unseen == otherwie.
-- Exmeriments have 10k steps instead of 10e6 ones because GPUs limits.
-- Exeriments are made only for one seed 0.
+## Notes
+- `seen` denotes goals encountered during training; `unseen` denotes held-out evaluation goals.
+- Experiments run for 10k steps (single seed `0`) rather than $10^7$ steps due to single-GPU compute constraints.
 
